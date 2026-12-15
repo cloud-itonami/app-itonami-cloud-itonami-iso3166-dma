@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-dma
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.dmamarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-dma")
+  (:iri-base "https://itonami.cloud/ns/dma-market-entry-compliance#")
+
+  (class :dma-market-entry-compliance/ProcurementRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:dma-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dma-market-entry-compliance/entityId)
+    (:required [:dma-market-entry-compliance/entityId :dma-market-entry-compliance/registrationNumber :dma-market-entry-compliance/filingDate :dma-market-entry-compliance/status :dma-market-entry-compliance/procurementCategory :dma-market-entry-compliance/complianceScore])
+    (:invariant "A ProcurementRegistration must transition through defined states (pending -> active -> expired|revoked) and cannot skip states; complianceSc")
+    (:meaning "Governs the state machine of a procurement registration from filing through active status to expiry or revocation."))
+
+  (class :dma-market-entry-compliance/BusinessTaxRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:dma-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dma-market-entry-compliance/entityId)
+    (:required [:dma-market-entry-compliance/entityId :dma-market-entry-compliance/taxIdentificationNumber :dma-market-entry-compliance/incorporationDate :dma-market-entry-compliance/vatRegistered :dma-market-entry-compliance/businessActivityCode :dma-market-entry-compliance/lastRenewalDate])
+    (:invariant "satisfy-regulatory-obligation must produce a ComplianceAuditLedger entry with eventType 'obligation-satisfied' before the obligation status")
+    (:meaning "Enforces that a RegulatoryObligation cannot be marked satisfied before its deadlineDays window opens and that the satisfying event is record"))
+
+  (class :dma-market-entry-compliance/RegulatoryObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:dma-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dma-market-entry-compliance/entityId)
+    (:required [:dma-market-entry-compliance/entityId :dma-market-entry-compliance/obligationCode :dma-market-entry-compliance/statutorySource :dma-market-entry-compliance/severity :dma-market-entry-compliance/deadlineDays :dma-market-entry-compliance/isEnforceable])
+    (:invariant "If any linked ProcurementRegistration has status 'revoked' or any RegulatoryObligation with severity 'critical' is unsatisfied past deadline")
+    (:meaning "Ensures the ComplianceGovernor's overallPosture is always consistent with the aggregate state of its linked registrations and obligations."))
+
+  (class :dma-market-entry-compliance/ComplianceGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:dma-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dma-market-entry-compliance/entityId)
+    (:required [:dma-market-entry-compliance/entityId :dma-market-entry-compliance/governorVersion :dma-market-entry-compliance/lastEvaluationTimestamp :dma-market-entry-compliance/overallPosture :dma-market-entry-compliance/openObligationsCount :dma-market-entry-compliance/automated])
+    (:invariant "An entry with immutable=true must reject any subsequent write operations; the eventHash must be a valid SHA-256 digest of the canonical even")
+    (:meaning "Guarantees that once a ComplianceAuditLedger entry is sealed, its eventHash, eventTimestamp, and eventType cannot be altered."))
+
+  (class :dma-market-entry-compliance/OperatorEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:dma-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dma-market-entry-compliance/entityId)
+    (:required [:dma-market-entry-compliance/entityId :dma-market-entry-compliance/legalName :dma-market-entry-compliance/iso3166Code :dma-market-entry-compliance/blueprintForkId :dma-market-entry-compliance/engagementDate :dma-market-entry-compliance/active])
+    (:invariant "An OperatorEntity with iso3166Code 'DMA' may only link to ProcurementRegistrations and RegulatoryObligations whose statutorySource reference")
+    (:meaning "Defines the boundary of an OperatorEntity's engagement, ensuring it only accesses registrations and obligations within its jurisdiction and"))
+
+  (class :dma-market-entry-compliance/ComplianceAuditLedger
+    (:extends [:kotoba/Resource])
+    (:implements [:dma-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dma-market-entry-compliance/entityId)
+    (:required [:dma-market-entry-compliance/entityId :dma-market-entry-compliance/eventHash :dma-market-entry-compliance/eventTimestamp :dma-market-entry-compliance/eventType :dma-market-entry-compliance/actorId :dma-market-entry-compliance/immutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable, append-only audit ledger entry recording a compliance event, decision, or state transition within the market-entry compliance domain."))
+
+  (relation :dma-market-entry-compliance/operatorEngagesGovernor
+    (:from :dma-market-entry-compliance/OperatorEntity)
+    (:to :dma-market-entry-compliance/ComplianceGovernor)
+    (:foreign-key :dma-market-entry-compliance/entityId))
+
+  (relation :dma-market-entry-compliance/governorMonitorsRegistration
+    (:from :dma-market-entry-compliance/ComplianceGovernor)
+    (:to :dma-market-entry-compliance/ProcurementRegistration)
+    (:foreign-key :dma-market-entry-compliance/entityId))
+
+  (relation :dma-market-entry-compliance/registrationCarriesObligation
+    (:from :dma-market-entry-compliance/ProcurementRegistration)
+    (:to :dma-market-entry-compliance/RegulatoryObligation)
+    (:foreign-key :dma-market-entry-compliance/entityId))
+
+  (relation :dma-market-entry-compliance/operatorHoldsTaxRegistration
+    (:from :dma-market-entry-compliance/OperatorEntity)
+    (:to :dma-market-entry-compliance/BusinessTaxRegistration)
+    (:foreign-key :dma-market-entry-compliance/entityId))
+
+  (relation :dma-market-entry-compliance/governorRecordsAuditEntry
+    (:from :dma-market-entry-compliance/ComplianceGovernor)
+    (:to :dma-market-entry-compliance/ComplianceAuditLedger)
+    (:foreign-key :dma-market-entry-compliance/entityId))
+
+  (action :dma-market-entry-compliance/file-procurement-registration
+    (:target :dma-market-entry-compliance/ProcurementRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new procurement registration record with the Central Procurement Unit and initiates the compliance evaluation cycle."))
+
+  (action :dma-market-entry-compliance/evaluate-compliance-posture
+    (:target :dma-market-entry-compliance/ComplianceGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a full compliance evaluation cycle across all linked registrations and obligations, updating the overall posture and open obligation count."))
+
+  (action :dma-market-entry-compliance/satisfy-regulatory-obligation
+    (:target :dma-market-entry-compliance/RegulatoryObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a regulatory obligation as satisfied, records evidence, and appends an entry to the compliance audit ledger."))
+
+  (action :dma-market-entry-compliance/register-operator-entity
+    (:target :dma-market-entry-compliance/OperatorEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Onboards a new operator entity by creating the entity record, linking it to a compliance governor, and initiating initial registration workflows."))
+
+  (action :dma-market-entry-compliance/seal-audit-ledger-entry
+    (:target :dma-market-entry-compliance/ComplianceAuditLedger)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies a cryptographic seal to an audit ledger entry, making it immutable and anchoring it in the audit trail."))
+
+)
