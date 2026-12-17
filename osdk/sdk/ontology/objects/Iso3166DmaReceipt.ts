@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcurementRegistration } from './ProcurementRegistration.js';
+import type { Iso3166DmaSchemeEntry } from './Iso3166DmaSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,26 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RegulatoryObligation {
+export namespace Iso3166DmaReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deadlineDays'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnforceable'
-    | 'obligationCode'
-    | 'severity'
-    | 'statutorySource'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly requiredByRegistration: $SingleLinkAccessor<ProcurementRegistration>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166DmaSchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,21 +52,9 @@ export namespace RegulatoryObligation {
     /**
      *   property status: active
      *
-     *   display name: 'DeadlineDays'
-     */
-    readonly deadlineDays: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,27 +70,39 @@ export namespace RegulatoryObligation {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforceable'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isEnforceable: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObligationCode'
+     *   display name: 'ReceiptId'
      */
-    readonly obligationCode: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StatutorySource'
+     *   display name: 'RootCid'
      */
-    readonly statutorySource: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace RegulatoryObligation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RegulatoryObligation, RegulatoryObligation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166DmaReceipt, Iso3166DmaReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryObligation.Props = keyof RegulatoryObligation.Props,
-  > = $Osdk.Instance<RegulatoryObligation, OPTIONS, K>;
+    K extends keyof Iso3166DmaReceipt.Props = keyof Iso3166DmaReceipt.Props,
+  > = $Osdk.Instance<Iso3166DmaReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegulatoryObligation.Props = keyof RegulatoryObligation.Props,
+    K extends keyof Iso3166DmaReceipt.Props = keyof Iso3166DmaReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RegulatoryObligation extends $ObjectTypeDefinition {
+export interface Iso3166DmaReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RegulatoryObligation';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166DmaReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RegulatoryObligation.ObjectSet;
-    props: RegulatoryObligation.Props;
-    linksType: RegulatoryObligation.Links;
-    strictProps: RegulatoryObligation.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RegulatoryObligation';
-    description: 'A specific regulatory obligation or compliance rule derived from Dominica statutes, the Public Procurement Act, or municipal regulations that an operator must satisfy.';
-    displayName: 'Regulatory Obligation';
+    objectSet: Iso3166DmaReceipt.ObjectSet;
+    props: Iso3166DmaReceipt.Props;
+    linksType: Iso3166DmaReceipt.Links;
+    strictProps: Iso3166DmaReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166DmaReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-DMA.';
+    displayName: 'ISO3166-DMA Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +160,24 @@ export interface RegulatoryObligation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      requiredByRegistration: $ObjectMetadata.Link<ProcurementRegistration, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166DmaSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,21 +187,9 @@ export interface RegulatoryObligation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeadlineDays'
-       */
-      deadlineDays: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +205,39 @@ export interface RegulatoryObligation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforceable'
+       *   display name: 'OntologyVerificationState'
        */
-      isEnforceable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObligationCode'
+       *   display name: 'ReceiptId'
        */
-      obligationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'RepositoryAnchorId'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StatutorySource'
+       *   display name: 'RootCid'
        */
-      statutorySource: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface RegulatoryObligation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RegulatoryObligation';
+    rid: 'ri.Iso3166DmaReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RegulatoryObligation = {
+export const Iso3166DmaReceipt = {
   type: 'object',
-  apiName: 'RegulatoryObligation',
+  apiName: 'Iso3166DmaReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RegulatoryObligation',
+    rid: 'ri.Iso3166DmaReceipt',
   },
-} satisfies RegulatoryObligation & { internalDoNotUseMetadata: { rid: string } } as RegulatoryObligation;
+} satisfies Iso3166DmaReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166DmaReceipt;
